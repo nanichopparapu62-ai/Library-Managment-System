@@ -1,10 +1,13 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory, abort
 from pathlib import Path
 from datetime import datetime, timedelta
 import json, threading
 
-app = Flask(__name__)
-DATA = Path(__file__).with_name("data.json")
+BASE_DIR = Path(__file__).resolve().parent
+TEMPLATE_DIR = BASE_DIR / 'templates' if (BASE_DIR / 'templates' / 'index.html').exists() else BASE_DIR
+STATIC_DIR = BASE_DIR / 'static' if (BASE_DIR / 'static' / 'style.css').exists() and (BASE_DIR / 'static' / 'app.js').exists() else BASE_DIR
+app = Flask(__name__, template_folder=str(TEMPLATE_DIR), static_folder=None)
+DATA = BASE_DIR / "data.json"
 LOCK = threading.Lock()
 LOAN_DAYS, FINE_PER_DAY = 14, 5
 
@@ -48,6 +51,13 @@ def fail(msg, code=400): return jsonify(ok=False,message=msg),code
 
 @app.get('/health')
 def health(): return jsonify(status='ok')
+
+@app.get('/static/<path:filename>')
+def static_files(filename):
+    # Only serve the two frontend assets; this also supports flat GitHub uploads.
+    if filename not in ('style.css', 'app.js'):
+        abort(404)
+    return send_from_directory(STATIC_DIR, filename)
 
 @app.get('/')
 def home(): return render_template('index.html')
