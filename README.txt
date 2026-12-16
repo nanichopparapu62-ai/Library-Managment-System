@@ -1,0 +1,1 @@
+Integration note: the original C program supplied in chat is a terminal-based program using stdin/stdout and .dat files. It is not part of the running Render request path. The deployed web app uses app.py (Flask API) with matching library operations and JSON file storage. To use the original C code as the live backend, it must first be refactored into an HTTP/JSON API.
